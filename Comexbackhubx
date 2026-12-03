@@ -1,0 +1,624 @@
+--// COMEBACK MENU (Chiikawa Edition) //--
+local MENU_KEY = "Comebackhub@!889"
+local CHIIKAWA_BG_ID = "rbxassetid://0" -- Optional: Replace 0 with your favorite Chiikawa Roblox decal/image ID
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Clean up old instances if re-executed
+for _, name in ipairs({"ComebackKeyGate", "ComebackMenuUI"}) do
+    if playerGui:FindFirstChild(name) then
+        playerGui[name]:Destroy()
+    end
+end
+
+--==================================================
+-- 1. HIDDEN KEY GATE (Key: Comebackhub@!889)
+--==================================================
+local function waitForKey()
+    local unlocked = false
+
+    local gateGui = Instance.new("ScreenGui")
+    gateGui.Name = "ComebackKeyGate"
+    gateGui.ResetOnSpawn = false
+    gateGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gateGui.Parent = playerGui
+
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(0, 310, 0, 175)
+    card.Position = UDim2.new(0.5, -155, 0.5, -87)
+    card.BackgroundColor3 = Color3.fromRGB(255, 249, 251)
+    card.BorderSizePixel = 0
+    card.Active = true
+    card.Draggable = true
+    card.Parent = gateGui
+    Instance.new("UICorner", card).CornerRadius = UDim.new(0, 14)
+
+    local cardStroke = Instance.new("UIStroke", card)
+    cardStroke.Color = Color3.fromRGB(255, 175, 200)
+    cardStroke.Thickness = 2.5
+
+    local header = Instance.new("TextLabel")
+    header.Size = UDim2.new(1, -20, 0, 32)
+    header.Position = UDim2.new(0, 10, 0, 10)
+    header.BackgroundTransparency = 1
+    header.Text = "comeback menu"
+    header.TextColor3 = Color3.fromRGB(85, 65, 75)
+    header.Font = Enum.Font.GothamBold
+    header.TextSize = 18
+    header.Parent = card
+
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -20, 0, 20)
+    status.Position = UDim2.new(0, 10, 0, 40)
+    status.BackgroundTransparency = 1
+    status.Text = "Enter access key to continue"
+    status.TextColor3 = Color3.fromRGB(145, 120, 135)
+    status.Font = Enum.Font.Gotham
+    status.TextSize = 12
+    status.Parent = card
+
+    local keyInput = Instance.new("TextBox")
+    keyInput.Size = UDim2.new(1, -32, 0, 36)
+    keyInput.Position = UDim2.new(0, 16, 0, 68)
+    keyInput.BackgroundColor3 = Color3.fromRGB(255, 238, 244)
+    keyInput.TextColor3 = Color3.fromRGB(70, 55, 65)
+    keyInput.PlaceholderText = "Enter key..."
+    keyInput.PlaceholderColor3 = Color3.fromRGB(175, 145, 160)
+    keyInput.Text = ""
+    keyInput.ClearTextOnFocus = false
+    keyInput.Font = Enum.Font.GothamSemibold
+    keyInput.TextSize = 14
+    keyInput.Parent = card
+    Instance.new("UICorner", keyInput).CornerRadius = UDim.new(0, 8)
+
+    local unlockBtn = Instance.new("TextButton")
+    unlockBtn.Size = UDim2.new(1, -32, 0, 36)
+    unlockBtn.Position = UDim2.new(0, 16, 0, 116)
+    unlockBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 195)
+    unlockBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    unlockBtn.Text = "Unlock"
+    unlockBtn.Font = Enum.Font.GothamBold
+    unlockBtn.TextSize = 14
+    unlockBtn.Parent = card
+    Instance.new("UICorner", unlockBtn).CornerRadius = UDim.new(0, 8)
+
+    unlockBtn.MouseButton1Click:Connect(function()
+        local entered = keyInput.Text:match("^%s*(.-)%s*$")
+        if entered == MENU_KEY then
+            status.Text = "Welcome back!"
+            status.TextColor3 = Color3.fromRGB(85, 185, 125)
+            task.wait(0.25)
+            unlocked = true
+            gateGui:Destroy()
+        else
+            status.Text = "Wrong key!"
+            status.TextColor3 = Color3.fromRGB(225, 85, 105)
+        end
+    end)
+
+    repeat task.wait(0.1) until unlocked
+end
+
+waitForKey()
+
+--==================================================
+-- 2. CHIIKAWA-THEMED MAIN GUI ("comeback menu")
+--==================================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ComebackMenuUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = playerGui
+
+-- Compact Draggable Restore Pill
+local RestoreBtn = Instance.new("TextButton")
+RestoreBtn.Name = "RestoreBtn"
+RestoreBtn.Size = UDim2.new(0, 136, 0, 34)
+RestoreBtn.Position = UDim2.new(0.03, 0, 0.45, 0)
+RestoreBtn.BackgroundColor3 = Color3.fromRGB(255, 245, 248)
+RestoreBtn.Text = "comeback menu"
+RestoreBtn.TextColor3 = Color3.fromRGB(90, 65, 80)
+RestoreBtn.Font = Enum.Font.GothamBold
+RestoreBtn.TextSize = 12
+RestoreBtn.Visible = false
+RestoreBtn.Active = true
+RestoreBtn.Draggable = true
+RestoreBtn.Parent = ScreenGui
+Instance.new("UICorner", RestoreBtn).CornerRadius = UDim.new(1, 0)
+
+local restoreStroke = Instance.new("UIStroke", RestoreBtn)
+restoreStroke.Color = Color3.fromRGB(255, 165, 195)
+restoreStroke.Thickness = 2
+
+-- Main Window
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 420, 0, 320)
+MainFrame.Position = UDim2.new(0.5, -210, 0.5, -160)
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 250, 252)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 14)
+
+local mainStroke = Instance.new("UIStroke", MainFrame)
+mainStroke.Color = Color3.fromRGB(255, 175, 200)
+mainStroke.Thickness = 2.5
+
+-- Chiikawa Background Image & Pastel Gradient Overlay
+local BgImage = Instance.new("ImageLabel")
+BgImage.Name = "ChiikawaBackground"
+BgImage.Size = UDim2.new(1, 0, 1, 0)
+BgImage.BackgroundColor3 = Color3.fromRGB(255, 248, 250)
+BgImage.BackgroundTransparency = 0
+BgImage.Image = CHIIKAWA_BG_ID
+BgImage.ImageTransparency = (CHIIKAWA_BG_ID == "rbxassetid://0") and 1 or 0.72
+BgImage.ScaleType = Enum.ScaleType.Crop
+BgImage.ZIndex = 1
+BgImage.Parent = MainFrame
+
+local BgGradient = Instance.new("UIGradient", BgImage)
+BgGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 245, 249)), -- Chiikawa Pink
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 253, 238)), -- Usagi Cream-Yellow
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(238, 248, 255)) -- Hachiware Sky Blue
+})
+BgGradient.Rotation = 45
+
+-- Top Bar
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+TopBar.BackgroundColor3 = Color3.fromRGB(255, 224, 235)
+TopBar.BackgroundTransparency = 0.15
+TopBar.BorderSizePixel = 0
+TopBar.ZIndex = 2
+TopBar.Parent = MainFrame
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -80, 1, 0)
+TitleLabel.Position = UDim2.new(0, 14, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "comeback menu"
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.TextColor3 = Color3.fromRGB(85, 60, 75)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 15
+TitleLabel.ZIndex = 3
+TitleLabel.Parent = TopBar
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 26, 0, 26)
+MinBtn.Position = UDim2.new(1, -62, 0.5, -13)
+MinBtn.BackgroundColor3 = Color3.fromRGB(215, 238, 255)
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(65, 85, 110)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 15
+MinBtn.ZIndex = 3
+MinBtn.Parent = TopBar
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 7)
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 26, 0, 26)
+CloseBtn.Position = UDim2.new(1, -32, 0.5, -13)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 150, 175)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.new(1, 1, 1)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 12
+CloseBtn.ZIndex = 3
+CloseBtn.Parent = TopBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 7)
+
+local function collapseMenu()
+    MainFrame.Visible = false
+    RestoreBtn.Visible = true
+end
+
+MinBtn.MouseButton1Click:Connect(collapseMenu)
+CloseBtn.MouseButton1Click:Connect(collapseMenu)
+RestoreBtn.MouseButton1Click:Connect(function()
+    RestoreBtn.Visible = false
+    MainFrame.Visible = true
+end)
+
+-- Tab Bar
+local TabBar = Instance.new("Frame")
+TabBar.Size = UDim2.new(1, -20, 0, 30)
+TabBar.Position = UDim2.new(0, 10, 0, 44)
+TabBar.BackgroundTransparency = 1
+TabBar.ZIndex = 2
+TabBar.Parent = MainFrame
+
+local TabLayout = Instance.new("UIListLayout", TabBar)
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.Padding = UDim.new(0, 8)
+
+-- Content Container
+local PagesFolder = Instance.new("Folder", MainFrame)
+local tabButtons = {}
+local pages = {}
+
+local function createTab(name)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 126, 1, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(255, 236, 242)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(95, 70, 85)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    btn.ZIndex = 3
+    btn.Parent = TabBar
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, -20, 1, -86)
+    page.Position = UDim2.new(0, 10, 0, 80)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 4
+    page.ScrollBarImageColor3 = Color3.fromRGB(255, 165, 195)
+    page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false
+    page.ZIndex = 2
+    page.Parent = PagesFolder
+
+    local list = Instance.new("UIListLayout", page)
+    list.Padding = UDim.new(0, 7)
+    list.SortOrder = Enum.SortOrder.LayoutOrder
+
+    local pad = Instance.new("UIPadding", page)
+    pad.PaddingBottom = UDim.new(0, 8)
+
+    btn.MouseButton1Click:Connect(function()
+        for _, p in pairs(pages) do p.Visible = false end
+        for _, b in pairs(tabButtons) do
+            b.BackgroundColor3 = Color3.fromRGB(255, 236, 242)
+            b.TextColor3 = Color3.fromRGB(95, 70, 85)
+        end
+        page.Visible = true
+        btn.BackgroundColor3 = Color3.fromRGB(255, 175, 205)
+        btn.TextColor3 = Color3.new(1, 1, 1)
+    end)
+
+    table.insert(tabButtons, btn)
+    table.insert(pages, page)
+    return page
+end
+
+local function addActionButton(parentPage, text, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -6, 0, 34)
+    btn.BackgroundColor3 = Color3.fromRGB(255, 242, 246)
+    btn.BackgroundTransparency = 0.1
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(80, 60, 70)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 13
+    btn.ZIndex = 3
+    btn.Parent = parentPage
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(255, 195, 215)
+    stroke.Thickness = 1.2
+
+    btn.MouseButton1Click:Connect(function()
+        local orig = btn.Text
+        btn.Text = "Running: " .. orig
+        btn.BackgroundColor3 = Color3.fromRGB(220, 245, 230)
+        task.spawn(function()
+            local ok, err = pcall(callback)
+            if not ok then
+                warn("[comeback menu] Error in " .. orig .. ":", err)
+                btn.Text = "Error (Check Console)"
+                btn.BackgroundColor3 = Color3.fromRGB(255, 210, 215)
+            end
+            task.wait(1.2)
+            if btn and btn.Parent then
+                btn.Text = orig
+                btn.BackgroundColor3 = Color3.fromRGB(255, 242, 246)
+            end
+        end)
+    end)
+    return btn
+end
+
+-- Create Tabs
+local ScriptsTab = createTab("Scripts")
+local MovementTab = createTab("J+W Speed")
+local ToolsTab = createTab("Tools")
+
+-- Select first tab by default
+pages[1].Visible = true
+tabButtons[1].BackgroundColor3 = Color3.fromRGB(255, 175, 205)
+tabButtons[1].TextColor3 = Color3.new(1, 1, 1)
+
+--==================================================
+-- 3. YOUR LOADSTRING SCRIPTS TAB
+--==================================================
+addActionButton(ScriptsTab, "Bomba Universal", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/monsxter/Bomb-monsxter/refs/heads/main/Bomba%20universal", true))()
+end)
+
+addActionButton(ScriptsTab, "Christmas Panel MMV", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/monsxter/Christmas-panel/refs/heads/main/Christmas%20panel%20mmv", true))()
+end)
+
+addActionButton(ScriptsTab, "Bomb Gold Loader", function()
+    loadstring(game:HttpGet("https://tinyurl.com/BombGoldLoader", true))()
+end)
+
+addActionButton(ScriptsTab, "Panel Commands", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/aaslan13/p-_-A-_-i-NEL-cc-comands/refs/heads/main/d", true))()
+end)
+
+addActionButton(ScriptsTab, "Pastefy Script 1 (TQy6cmF3)", function()
+    loadstring(game:HttpGet("https://pastefy.app/TQy6cmF3/raw", true))()
+end)
+
+addActionButton(ScriptsTab, "Gears Hub (antonioffxslegend)", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/antonioffxslegend-collab/Gears/main/script.lua", true))()
+end)
+
+addActionButton(ScriptsTab, "Pastefy Script 2 (CVN9NaWF)", function()
+    loadstring(game:HttpGet("https://pastefy.app/CVN9NaWF/raw", true))()
+end)
+
+--==================================================
+-- 4. JUMP + WALK RAMP SPEED TAB
+--==================================================
+local glitchEnabled = false
+local maxJumpWalkSpeed = 45
+local MIN_SPEED = 0
+local MAX_SPEED = 1000
+local baseAccelRate = 85
+local currentRampSpeed = 0
+
+local jwToggle = Instance.new("TextButton")
+jwToggle.Size = UDim2.new(1, -6, 0, 36)
+jwToggle.BackgroundColor3 = Color3.fromRGB(255, 236, 242)
+jwToggle.Text = "J+W Speed Ramp: OFF"
+jwToggle.TextColor3 = Color3.fromRGB(80, 60, 70)
+jwToggle.Font = Enum.Font.GothamBold
+jwToggle.TextSize = 13
+jwToggle.ZIndex = 3
+jwToggle.Parent = MovementTab
+Instance.new("UICorner", jwToggle).CornerRadius = UDim.new(0, 8)
+
+local speedRow = Instance.new("Frame")
+speedRow.Size = UDim2.new(1, -6, 0, 38)
+speedRow.BackgroundColor3 = Color3.fromRGB(255, 246, 249)
+speedRow.ZIndex = 3
+speedRow.Parent = MovementTab
+Instance.new("UICorner", speedRow).CornerRadius = UDim.new(0, 8)
+
+local subSpeedBtn = Instance.new("TextButton")
+subSpeedBtn.Size = UDim2.new(0, 44, 0, 28)
+subSpeedBtn.Position = UDim2.new(0, 8, 0.5, -14)
+subSpeedBtn.BackgroundColor3 = Color3.fromRGB(215, 238, 255)
+subSpeedBtn.Text = "-10"
+subSpeedBtn.TextColor3 = Color3.fromRGB(65, 85, 110)
+subSpeedBtn.Font = Enum.Font.GothamBold
+subSpeedBtn.TextSize = 12
+subSpeedBtn.ZIndex = 4
+subSpeedBtn.Parent = speedRow
+Instance.new("UICorner", subSpeedBtn).CornerRadius = UDim.new(0, 6)
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -112, 0, 28)
+speedBox.Position = UDim2.new(0, 56, 0.5, -14)
+speedBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+speedBox.Text = tostring(maxJumpWalkSpeed)
+speedBox.TextColor3 = Color3.fromRGB(80, 60, 70)
+speedBox.Font = Enum.Font.GothamBold
+speedBox.TextSize = 13
+speedBox.ClearTextOnFocus = false
+speedBox.ZIndex = 4
+speedBox.Parent = speedRow
+Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0, 6)
+
+local addSpeedBtn = Instance.new("TextButton")
+addSpeedBtn.Size = UDim2.new(0, 44, 0, 28)
+addSpeedBtn.Position = UDim2.new(1, -52, 0.5, -14)
+addSpeedBtn.BackgroundColor3 = Color3.fromRGB(215, 238, 255)
+addSpeedBtn.Text = "+10"
+addSpeedBtn.TextColor3 = Color3.fromRGB(65, 85, 110)
+addSpeedBtn.Font = Enum.Font.GothamBold
+addSpeedBtn.TextSize = 12
+addSpeedBtn.ZIndex = 4
+addSpeedBtn.Parent = speedRow
+Instance.new("UICorner", addSpeedBtn).CornerRadius = UDim.new(0, 6)
+
+local function updateSpeed(val)
+    maxJumpWalkSpeed = math.clamp(math.floor(val + 0.5), MIN_SPEED, MAX_SPEED)
+    speedBox.Text = tostring(maxJumpWalkSpeed)
+end
+
+jwToggle.MouseButton1Click:Connect(function()
+    glitchEnabled = not glitchEnabled
+    currentRampSpeed = 0
+    if glitchEnabled then
+        jwToggle.Text = "J+W Speed Ramp: ON"
+        jwToggle.BackgroundColor3 = Color3.fromRGB(185, 235, 205)
+    else
+        jwToggle.Text = "J+W Speed Ramp: OFF"
+        jwToggle.BackgroundColor3 = Color3.fromRGB(255, 236, 242)
+    end
+end)
+
+subSpeedBtn.MouseButton1Click:Connect(function() updateSpeed(maxJumpWalkSpeed - 10) end)
+addSpeedBtn.MouseButton1Click:Connect(function() updateSpeed(maxJumpWalkSpeed + 10) end)
+speedBox.FocusLost:Connect(function()
+    local num = tonumber(speedBox.Text)
+    if num then updateSpeed(num) else speedBox.Text = tostring(maxJumpWalkSpeed) end
+end)
+
+RunService.Heartbeat:Connect(function(dt)
+    if not ScreenGui.Parent then return end
+    if not glitchEnabled then
+        currentRampSpeed = 0
+        return
+    end
+    local char = player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if hum and root and hum.Health > 0 then
+        local moveDir = hum.MoveDirection
+        local state = hum:GetState()
+        local isJumpingOrInAir = (state == Enum.HumanoidStateType.Jumping) or (state == Enum.HumanoidStateType.Freefall)
+        local isWalking = moveDir.Magnitude > 0.05
+        if isJumpingOrInAir and isWalking then
+            local activeAccel = math.max(baseAccelRate, maxJumpWalkSpeed * 2.5)
+            currentRampSpeed = math.min(currentRampSpeed + activeAccel * dt, maxJumpWalkSpeed)
+            root.CFrame = root.CFrame + (moveDir * currentRampSpeed * dt)
+        else
+            currentRampSpeed = 0
+        end
+    else
+        currentRampSpeed = 0
+    end
+end)
+
+--==================================================
+-- 5. TOOLS TAB (Crossbow of the Sea)
+--==================================================
+local crossbowLoaded = false
+
+addActionButton(ToolsTab, "Crossbow of the Sea", function()
+    if crossbowLoaded then return end
+    crossbowLoaded = true
+
+    local toolId = 236438668
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+    local mouse = player:GetMouse()
+
+    local SHOT_SOUND_ID = "rbxassetid://99204505"
+    local HIT_SOUND_ID = "rbxassetid://58274204"
+    local AttackReloadTime = 1.2
+    local ProjectileSpeed = 120
+    local JUMP_POWER = 115
+    local BOOST_FRAMES = 12
+
+    local function createWaterExplosion(point)
+        local scale = 8 + (4 * math.random(1, 3))
+        Workspace.Terrain:FillBall(point, scale, Enum.Material.Water)
+        task.delay(7, function()
+            Workspace.Terrain:FillBall(point, scale, Enum.Material.Air)
+        end)
+    end
+
+    local function createArrow()
+        local arrow = Instance.new("Part")
+        arrow.Name = "SeaArrow"
+        arrow.Size = Vector3.new(0.2, 0.2, 2.5)
+        arrow.Transparency = 0.25
+        arrow.Reflectance = 0.5
+        arrow.CanCollide = false
+        arrow.Material = Enum.Material.SmoothPlastic
+        arrow.BrickColor = BrickColor.new("Cyan")
+
+        local mesh = Instance.new("SpecialMesh", arrow)
+        mesh.MeshId = "rbxassetid://235107348"
+        mesh.TextureId = "rbxassetid://235107780"
+
+        local hitSound = Instance.new("Sound", arrow)
+        hitSound.Name = "Hit"
+        hitSound.SoundId = HIT_SOUND_ID
+        hitSound.Volume = 1
+        return arrow
+    end
+
+    local success, objects = pcall(function()
+        return game:GetObjects("rbxassetid://" .. toolId)
+    end)
+
+    if not (success and objects and objects[1] and objects[1]:IsA("Tool")) then
+        crossbowLoaded = false
+        error("Failed to load Crossbow asset")
+    end
+
+    local tool = objects[1]
+    tool.Name = "Crossbow of the Sea"
+    tool.Parent = player.Backpack
+    humanoid:EquipTool(tool)
+
+    for _, child in ipairs(tool:GetDescendants()) do
+        if child:IsA("Script") or child:IsA("LocalScript") then child:Destroy() end
+    end
+
+    local handle = tool:FindFirstChild("Handle") or tool:FindFirstChildWhichIsA("BasePart")
+    if handle then
+        local shotSound = Instance.new("Sound", handle)
+        shotSound.Name = "Shot"
+        shotSound.SoundId = SHOT_SOUND_ID
+        shotSound.Volume = 0.5
+    end
+
+    local AttackAble = true
+    tool.Activated:Connect(function()
+        if not AttackAble then return end
+        AttackAble = false
+
+        if handle and handle:FindFirstChild("Shot") then
+            handle.Shot.PlaybackSpeed = math.random(90, 110) / 100
+            handle.Shot:Play()
+        end
+
+        local targetPoint = mouse.Hit.Position
+        local launchPoint = handle and handle.Position or character.PrimaryPart.Position
+        local arrow = createArrow()
+        arrow.CFrame = CFrame.new(launchPoint, targetPoint)
+        arrow.AssemblyLinearVelocity = arrow.CFrame.LookVector * ProjectileSpeed
+        arrow.Parent = Workspace
+
+        local connection
+        connection = arrow.Touched:Connect(function(part)
+            if part:IsDescendantOf(character) then return end
+            createWaterExplosion(arrow.Position)
+            if arrow:FindFirstChild("Hit") then arrow.Hit:Play() end
+            arrow.Anchored = true
+            arrow.CanCollide = false
+            arrow.Transparency = 1
+            if connection then connection:Disconnect() end
+        end)
+
+        Debris:AddItem(arrow, 8)
+        task.delay(AttackReloadTime, function() AttackAble = true end)
+    end)
+
+    UserInputService.JumpRequest:Connect(function()
+        local state = humanoid:GetState()
+        if state ~= Enum.HumanoidStateType.Swimming and state ~= Enum.HumanoidStateType.GettingUp then return end
+        local root = character:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        root.AssemblyLinearVelocity = Vector3.new(root.AssemblyLinearVelocity.X, JUMP_POWER, root.AssemblyLinearVelocity.Z)
+
+        task.spawn(function()
+            for _ = 1, BOOST_FRAMES do
+                if not root or not root.Parent then break end
+                if root.AssemblyLinearVelocity.Y < JUMP_POWER * 0.7 then
+                    root.AssemblyLinearVelocity = Vector3.new(
+                        root.AssemblyLinearVelocity.X,
+                        math.max(root.AssemblyLinearVelocity.Y, JUMP_POWER * 0.85),
+                        root.AssemblyLinearVelocity.Z
+                    )
+                end
+                RunService.Heartbeat:Wait()
+            end
+        end)
+    end)
+end)
